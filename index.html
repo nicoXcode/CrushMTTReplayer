@@ -563,6 +563,7 @@ body.builder-mode #hand-list, body.builder-mode #pos-filter { opacity:.3; pointe
           <button class="bb-stacks-btn" onclick="openStacksEditor()" title="Modifica gli stack di tutti i player">✎ Modifica Stacks</button>
         </div>
         <div style="flex:1"></div>
+        <button class="bb-stacks-btn bb-save-btn" onclick="bSaveHand()" title="Salva la mano nell'elenco">💾 Salva mano</button>
         <button class="btn-ghost" onclick="bExitBuilder()">✕ Esci</button>
       </div>
       <div id="canvas-wrap">
@@ -3676,6 +3677,20 @@ function bRenderMeta(){
     `<span style="background:#555;color:#fff;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;flex-shrink:0;">${h.room||'Manuale'}</span>`
     + ` &nbsp;·&nbsp; Lv ${h.level} &nbsp;·&nbsp; ${fmt(h.sb)}/${fmt(h.bb)}`
     + (h.ante ? ` &nbsp;·&nbsp; Ante ${fmt(h.ante)}` : '');
+}
+
+// Salva la mano costruita: entra in allHands e diventa una mano normale
+// (navigabile, filtrabile per posizione, condivisibile come quelle importate).
+function bSaveHand(){
+  if(!builderMode || !gs) return;
+  const nAzioni = BLD_STREETS.reduce((t,[k]) => t + (gs.actions[k]||[]).length, 0);
+  if(!nAzioni && !confirm('La mano non ha ancora azioni. Salvarla comunque?')) return;
+  const g = gs;
+  allHands.push(g);
+  allHandsRaw.push(bExportText(g));   // testo PokerStars, così 🔗 e 📋 restano funzionanti
+  bLeaveBuilderMode();
+  renderSidebar();
+  selectHand(allHands.length-1);      // qui buildSteps gira senza i tagli del builder
 }
 
 // Uscita dalla modalità builder senza salvare
